@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>دعوة زفاف</title>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --navy: #1a2b4a;
+            --navy-light: #2a3f5f;
+            --gold: #c9a96e;
+            --gold-light: #e0c9a0;
+            --cream: #faf8f5;
+            --white: #ffffff;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Cairo', 'Amiri', serif;
+            background: var(--cream);
+            color: var(--navy);
+            overflow-x: hidden;
+        }
+        /* Blue flower decorations */
+        .flower-deco {
+            position: fixed;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.12;
+        }
+        .flower-deco.top-left {
+            top: -30px; left: -30px;
+            width: 220px; height: 320px;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 300'%3E%3Cg fill='%234a6fa5'%3E%3Cpath d='M40,80 Q20,40 60,20 Q100,0 120,40 Q140,80 100,100 Q80,110 60,90Z'/%3E%3Cpath d='M20,140 Q0,100 40,80 Q80,60 100,100 Q120,140 80,160 Q60,170 40,150Z'/%3E%3Cpath d='M60,200 Q40,160 80,140 Q120,120 140,160 Q160,200 120,220 Q100,230 80,210Z'/%3E%3Cpath d='M10,240 Q-10,200 30,180 Q70,160 90,200 Q110,240 70,260 Q50,270 30,250Z'/%3E%3C/g%3E%3C/svg%3E") no-repeat;
+            background-size: contain;
+        }
+        .flower-deco.top-right {
+            top: -20px; right: -40px;
+            width: 200px; height: 300px;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 300'%3E%3Cg fill='%234a6fa5'%3E%3Cpath d='M160,80 Q180,40 140,20 Q100,0 80,40 Q60,80 100,100 Q120,110 140,90Z'/%3E%3Cpath d='M180,140 Q200,100 160,80 Q120,60 100,100 Q80,140 120,160 Q140,170 160,150Z'/%3E%3Cpath d='M140,200 Q160,160 120,140 Q80,120 60,160 Q40,200 80,220 Q100,230 120,210Z'/%3E%3C/g%3E%3C/svg%3E") no-repeat;
+            background-size: contain;
+        }
+        .flower-deco.bottom-left {
+            bottom: -30px; left: -20px;
+            width: 180px; height: 280px;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 300'%3E%3Cg fill='%234a6fa5'%3E%3Cpath d='M50,60 Q30,20 70,10 Q110,0 130,40 Q150,80 110,90 Q90,100 70,80Z'/%3E%3Cpath d='M30,160 Q10,120 50,100 Q90,80 110,120 Q130,160 90,180 Q70,190 50,170Z'/%3E%3C/g%3E%3C/svg%3E") no-repeat;
+            background-size: contain;
+        }
+        .flower-deco.bottom-right {
+            bottom: -20px; right: -30px;
+            width: 200px; height: 300px;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 300'%3E%3Cg fill='%234a6fa5'%3E%3Cpath d='M150,60 Q170,20 130,10 Q90,0 70,40 Q50,80 90,90 Q110,100 130,80Z'/%3E%3Cpath d='M170,160 Q190,120 150,100 Q110,80 90,120 Q70,160 110,180 Q130,190 150,170Z'/%3E%3C/g%3E%3C/svg%3E") no-repeat;
+            background-size: contain;
+        }
+
+        #loader {
+            position: fixed; inset: 0; background: var(--cream);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            z-index: 9999; transition: opacity 0.8s ease;
+        }
+        #loader.hidden { opacity: 0; pointer-events: none; }
+        .loader-heart {
+            width: 40px; height: 40px; background: var(--gold);
+            clip-path: path('M20 35 C20 35 5 25 5 12 C5 6 10 2 15 2 C18 2 20 5 20 5 C20 5 22 2 25 2 C30 2 35 6 35 12 C35 25 20 35 20 35Z');
+            animation: heartbeat 1.2s infinite;
+        }
+        @keyframes heartbeat { 0%,100%{transform:scale(1)} 50%{transform:scale(1.15)} }
+        .loader-text {
+            margin-top: 20px; font-family: 'Playfair Display', serif;
+            color: var(--navy); letter-spacing: 4px; font-size: 14px;
+        }
+
+        .cover {
+            min-height: 100vh; background: var(--navy); display: flex;
+            align-items: center; justify-content: center; position: relative; padding: 20px;
+        }
+        .cover-card {
+            background: var(--white); width: 100%; max-width: 420px;
+            padding: 50px 30px; text-align: center; position: relative;
+            border: 1px solid rgba(201,169,110,0.3); box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        .cover-card::before, .cover-card::after {
+            content: ''; position: absolute; width: 100px; height: 150px;
+            background-size: contain; background-repeat: no-repeat; opacity: 0.85;
+        }
+        .cover-card::before {
+            top: -15px; left: -20px;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 180'%3E%3Cg fill='%234a6fa5'%3E%3Cpath d='M30,50 Q10,30 40,15 Q70,0 85,30 Q100,60 70,75 Q50,85 30,65Z'/%3E%3Cpath d='M15,90 Q-5,70 25,55 Q55,40 70,70 Q85,100 55,115 Q35,125 15,105Z'/%3E%3Cpath d='M40,140 Q20,120 50,105 Q80,90 95,120 Q110,150 80,165 Q60,175 40,155Z'/%3E%3C/g%3E%3C/svg%3E");
+        }
+        .cover-card::after {
+            bottom: -15px; right: -20px;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 180'%3E%3Cg fill='%234a6fa5'%3E%3Cpath d='M90,50 Q110,30 80,15 Q50,0 35,30 Q20,60 50,75 Q70,85 90,65Z'/%3E%3Cpath d='M105,90 Q125,70 95,55 Q65,40 50,70 Q35,100 65,115 Q85,125 105,105Z'/%3E%3Cpath d='M80,140 Q100,120 70,105 Q40,90 25,120 Q10,150 40,165 Q60,175 80,155Z'/%3E%3C/g%3E%3C/svg%3E");
+        }
+        .cover-icon {
+            width: 60px; height: 60px; background: var(--navy); border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;
+        }
+        .cover-icon svg { width: 24px; height: 24px; fill: var(--white); }
+        .cover-label {
+            font-family: 'Playfair Display', serif; color: var(--gold);
+            letter-spacing: 3px; font-size: 11px; text-transform: uppercase; margin-bottom: 10px;
+        }
+        .cover-title { font-family: 'Amiri', serif; font-size: 28px; color: var(--navy); margin-bottom: 15px; }
+        .cover-names {
+            font-family: 'Playfair Display', serif; font-size: 36px; color: var(--navy); margin-bottom: 5px;
+        }
+        .cover-names span { color: var(--gold); font-style: italic; }
+        .cover-date {
+            font-family: 'Playfair Display', serif; font-size: 18px; color: var(--navy-light); margin: 15px 0;
+        }
+        .cover-sub { font-size: 14px; color: #666; line-height: 1.8; margin-bottom: 25px; }
+        .btn-open {
+            background: var(--navy); color: var(--white); border: none; padding: 14px 40px;
+            font-family: 'Cairo', sans-serif; font-size: 16px; cursor: pointer;
+            display: inline-flex; align-items: center; gap: 10px; transition: all 0.3s;
+            position: relative; z-index: 2;
+        }
+        .btn-open:hover { background: var(--navy-light); transform: translateY(-2px); }
+        .btn-open span { color: var(--gold); }
+
+        .main-content { display: none; position: relative; }
+        .main-content.active { display: block; }
+        section { padding: 60px 20px; text-align: center; position: relative; }
+        .section-label {
+            font-family: 'Playfair Display', serif; color: var(--gold);
+            letter-spacing: 3px; font-size: 11px; text-transform: uppercase; margin-bottom: 10px;
+        }
+        .section-title { font-family: 'Playfair Display', serif; font-size: 32px; color: var(--navy); margin-bottom: 15px; }
+        .divider {
+            width: 120px; height: 30px; margin: 15px auto;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 30'%3E%3Cpath d='M10,15 Q20,5 30,15 T50,15 T70,15 T90,15 T110,15' stroke='%23c9a96e' fill='none' stroke-width='1'/%3E%3Ccircle cx='60' cy='15' r='4' fill='%23c9a96e'/%3E%3C/svg%3E");
+            background-size: contain; background-repeat: no-repeat;
+        }
+
+        .wedding-day {
+            background: linear-gradient(to bottom, var(--cream), var(--white));
+            position: relative; overflow: hidden;
+        }
+        .initials {
+            font-family: 'Playfair Display', serif; font-size: 80px; color: var(--gold);
+            opacity: 0.15; position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%); pointer-events: none;
+        }
+        .couple-photos { display: flex; justify-content: center; margin: 30px 0; position: relative; z-index: 1; }
+        .photo-circle {
+            width: 130px; height: 130px; border-radius: 50%; border: 3px solid var(--gold);
+            overflow: hidden; background: #ddd; margin: 0 -10px; box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        .photo-circle img { width: 100%; height: 100%; object-fit: cover; }
+        .couple-names { font-family: 'Amiri', serif; font-size: 22px; margin-top: 15px; }
+        .couple-names-en { font-family: 'Playfair Display', serif; font-size: 24px; color: var(--navy); }
+
+        .countdown-section { background: var(--white); }
+        .countdown { display: flex; justify-content: center; gap: 20px; margin: 30px 0; flex-wrap: wrap; }
+        .count-item { text-align: center; }
+        .count-number { font-family: 'Playfair Display', serif; font-size: 42px; color: var(--navy); display: block; }
+        .count-label { font-size: 12px; color: var(--gold); text-transform: uppercase; letter-spacing: 2px; }
+        .calendar-box { max-width: 350px; margin: 30px auto; border: 1px solid var(--gold-light); padding: 20px; background: var(--white); }
+        .calendar-header { font-family: 'Playfair Display', serif; margin-bottom: 15px; color: var(--navy-light); }
+        .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; font-size: 13px; }
+        .calendar-grid div { padding: 8px 4px; }
+        .cal-day-name { color: var(--gold); font-weight: 600; font-size: 11px; }
+        .cal-date { color: #666; }
+        .cal-highlight { background: var(--navy); color: var(--white) !important; border-radius: 50%; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; margin: 0 auto; }
+        .btn-calendar { background: var(--navy); color: var(--white); border: none; padding: 12px 30px; margin-top: 20px; font-family: 'Cairo', sans-serif; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+
+        .events-section { background: var(--cream); }
+        .event-card { max-width: 400px; margin: 20px auto; padding: 30px; background: var(--white); border: 1px solid rgba(201,169,110,0.2); }
+        .event-title { font-family: 'Amiri', serif; font-size: 24px; color: var(--navy); margin-bottom: 5px; }
+        .event-sub { font-family: 'Playfair Display', serif; color: var(--gold); font-size: 12px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 15px; }
+        .event-detail { font-size: 14px; color: #555; margin: 8px 0; }
+        .event-time { font-family: 'Playfair Display', serif; font-size: 18px; color: var(--navy); margin: 10px 0; }
+
+        .map-section { background: var(--white); }
+        .map-container { max-width: 500px; margin: 20px auto; border: 2px solid var(--gold-light); overflow: hidden; height: 250px; position: relative; }
+        .map-container iframe { width: 100%; height: 100%; border: none; }
+        .venue-name { font-family: 'Playfair Display', serif; font-size: 20px; margin: 15px 0 5px; }
+        .btn-location { border: 1px solid var(--navy); background: transparent; color: var(--navy); padding: 10px 25px; font-family: 'Cairo', sans-serif; cursor: pointer; margin-top: 15px; display: inline-flex; align-items: center; gap: 8px; text-decoration:none; }
+
+        .rsvp-section { background: var(--cream); }
+        .form-box { max-width: 400px; margin: 0 auto; text-align: right; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-size: 14px; color: var(--navy); }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 12px; border: 1px solid #ddd; font-family: 'Cairo', sans-serif; font-size: 14px; background: var(--white); }
+        .form-group textarea { resize: vertical; min-height: 80px; }
+        .btn-submit { background: var(--navy); color: var(--white); border: none; padding: 14px; width: 100%; font-family: 'Cairo', sans-serif; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .btn-submit:hover { background: var(--navy-light); }
+        .success-msg { display: none; background: var(--navy); color: var(--white); padding: 12px; text-align: center; margin-top: 15px; }
+
+        .guestbook-section { background: var(--white); }
+        .guestbook-entries { max-width: 400px; margin: 20px auto; text-align: right; }
+        .entry { padding: 15px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: flex-start; }
+        .entry-name { font-weight: 600; color: var(--navy); }
+        .entry-date { font-size: 12px; color: #999; }
+        .entry-msg { margin-top: 5px; color: #555; font-size: 14px; }
+
+        .footer { background: var(--navy); color: var(--white); padding: 50px 20px; text-align: center; position: relative; }
+        .footer-title { font-family: 'Amiri', serif; font-size: 22px; color: var(--gold); margin-bottom: 10px; }
+        .footer-text { font-size: 14px; color: rgba(255,255,255,0.8); max-width: 400px; margin: 0 auto 25px; line-height: 1.8; }
+        .contact-btn { display: block; max-width: 300px; margin: 10px auto; padding: 12px; border: 1px solid var(--gold); color: var(--white); text-decoration: none; font-size: 16px; transition: all 0.3s; }
+        .contact-btn:hover { background: var(--gold); color: var(--navy); }
+        .socials { display: flex; justify-content: center; gap: 20px; margin: 30px 0; }
+        .social-icon { width: 45px; height: 45px; border: 1px solid var(--gold); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--white); text-decoration: none; font-size: 18px; }
+        .credits { margin-top: 30px; padding-top: 20px; border-top: 1px solid rgba(201,169,110,0.2); }
+        .credit-name { color: var(--gold); font-family: 'Playfair Display', serif; font-size: 18px; }
+        .credit-role { font-size: 12px; color: rgba(255,255,255,0.6); letter-spacing: 2px; }
+
+        .audio-control { position: fixed; bottom: 20px; left: 20px; width: 50px; height: 50px; background: var(--gold); border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 100; border: none; color: var(--white); font-size: 20px; }
+        .fade-in { opacity: 0; transform: translateY(30px); transition: all 0.8s ease; }
+        .fade-in.visible { opacity: 1; transform: translateY(0); }
+        .bilingual { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+        .bilingual .ar { font-family: 'Amiri', serif; }
+        .bilingual .en { font-family: 'Playfair Display', serif; font-size: 0.85em; opacity: 0.85; }
+
+        @media (max-width: 480px) {
+            .cover-names { font-size: 28px; }
+            .section-title { font-size: 26px; }
+            .count-number { font-size: 32px; }
+            .photo-circle { width: 100px; height: 100px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="flower-deco top-left"></div>
+    <div class="flower-deco top-right"></div>
+    <div class="flower-deco bottom-left"></div>
+    <div class="flower-deco bottom-right"></div>
+
+    <div id="loader">
+        <div class="loader-heart"></div>
+        <div class="loader-text">LOADING</div>
+    </div>
+
+    <div class="cover" id="cover">
+        <div class="cover-card">
+            <div class="cover-icon">
+                <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+            </div>
+            <div class="cover-label" id="coverLabel"></div>
+            <div class="cover-title bilingual" id="coverTitle"></div>
+            <div class="cover-names" id="coverNames"></div>
+            <div class="cover-date" id="coverDate"></div>
+            <div class="cover-sub bilingual" id="coverSub"></div>
+            <button class="btn-open" onclick="openInvitation()">
+                <span id="coverBtnText"></span>
+            </button>
+        </div>
+    </div>
+
+    <div class="main-content" id="mainContent">
+        <section class="wedding-day fade-in">
+            <div class="initials" id="coupleInitials"></div>
+            <div class="section-label" id="wdLabel"></div>
+            <div class="section-title bilingual" id="wdTitle"></div>
+            <div class="divider"></div>
+            <p style="max-width:400px;margin:15px auto;color:#666;font-size:15px;line-height:1.8;" class="bilingual" id="wdDesc"></p>
+            <div class="couple-photos">
+                <div class="photo-circle"><img id="wdPhotoGroom" src="" alt="Groom"></div>
+                <div class="photo-circle"><img id="wdPhotoBride" src="" alt="Bride"></div>
+            </div>
+            <div class="couple-names" id="wdCoupleAr"></div>
+            <div class="couple-names-en" id="wdCoupleEn"></div>
+            <div class="divider"></div>
+        </section>
+
+        <section class="countdown-section fade-in">
+            <div class="section-label" id="cdLabel"></div>
+            <div class="section-title bilingual" id="cdTitle"></div>
+            <div class="divider"></div>
+            <div class="countdown">
+                <div class="count-item"><span class="count-number" id="days">00</span><span class="count-label" id="lblDays">Days</span></div>
+                <div class="count-item"><span class="count-number" id="hours">00</span><span class="count-label" id="lblHrs">Hrs</span></div>
+                <div class="count-item"><span class="count-number" id="minutes">00</span><span class="count-label" id="lblMin">Min</span></div>
+                <div class="count-item"><span class="count-number" id="seconds">00</span><span class="count-label" id="lblSec">Sec</span></div>
+            </div>
+            <div class="calendar-box">
+                <div class="calendar-header" id="cdCalendarHeader"></div>
+                <div class="calendar-grid">
+                    <div class="cal-day-name">Su</div><div class="cal-day-name">Mo</div><div class="cal-day-name">Tu</div><div class="cal-day-name">We</div><div class="cal-day-name">Th</div><div class="cal-day-name">Fr</div><div class="cal-day-name">Sa</div>
+                    <div></div><div></div><div class="cal-date">1</div><div class="cal-highlight" id="cdCalHighlight">2</div><div class="cal-date">3</div><div class="cal-date">4</div><div class="cal-date">5</div>
+                    <div class="cal-date">6</div><div class="cal-date">7</div><div class="cal-date">8</div><div class="cal-date">9</div><div class="cal-date">10</div><div class="cal-date">11</div><div class="cal-date">12</div>
+                    <div class="cal-date">13</div><div class="cal-date">14</div><div class="cal-date">15</div><div class="cal-date">16</div><div class="cal-date">17</div><div class="cal-date">18</div><div class="cal-date">19</div>
+                    <div class="cal-date">20</div><div class="cal-date">21</div><div class="cal-date">22</div><div class="cal-date">23</div><div class="cal-date">24</div><div class="cal-date">25</div><div class="cal-date">26</div>
+                    <div class="cal-date">27</div><div class="cal-date">28</div><div class="cal-date">29</div><div class="cal-date">30</div><div></div><div></div><div></div>
+                </div>
+                <div style="margin-top:15px;font-family:Playfair Display,serif;color:var(--navy);" id="cdDateText"></div>
+            </div>
+            <button class="btn-calendar" onclick="addToCalendar()" id="btnAddCal">Add to Calendar ↗</button>
+        </section>
+
+        <section class="events-section fade-in" id="eventsSection"></section>
+
+        <section class="map-section fade-in">
+            <div class="section-label" id="venueLabel"></div>
+            <div class="section-title bilingual" id="venueTitle"></div>
+            <div class="venue-name" id="venueName"></div>
+            <div class="map-container">
+                <iframe id="venueMap" src="" allowfullscreen loading="lazy"></iframe>
+            </div>
+            <div style="margin-top:15px;">
+                <div style="font-family:Playfair Display,serif;font-size:18px;" id="venueTime"></div>
+                <div style="color:#666;font-size:14px;margin-top:5px;" id="venueNote"></div>
+            </div>
+            <a id="venueLink" href="" target="_blank" class="btn-location" id="btnVenueLoc">OPEN LOCATION ↗</a>
+        </section>
+
+        <section class="rsvp-section fade-in">
+            <div class="section-label" id="rsvpLabel"></div>
+            <div class="section-title bilingual" id="rsvpTitle"></div>
+            <div class="divider"></div>
+            <div class="form-box">
+                <div class="form-group">
+                    <label id="rsvpNameLabel"></label>
+                    <input type="text" id="rsvpName" placeholder="">
+                </div>
+                <div class="form-group">
+                    <label id="rsvpStatusLabel"></label>
+                    <select id="rsvpStatus"></select>
+                </div>
+                <div class="form-group">
+                    <label id="rsvpCountLabel"></label>
+                    <input type="number" id="rsvpCount" value="1" min="1">
+                </div>
+                <button class="btn-submit" onclick="submitRSVP()" id="btnRsvpSubmit">Confirm Attendance ↗</button>
+                <div class="success-msg" id="rsvpSuccess"></div>
+            </div>
+        </section>
+
+        <section class="guestbook-section fade-in">
+            <div class="section-label" id="gbLabel"></div>
+            <div class="section-title bilingual" id="gbTitle"></div>
+            <div class="divider"></div>
+            <div class="form-box" style="margin-bottom:30px;">
+                <div class="form-group"><input type="text" id="gbName" placeholder=""></div>
+                <div class="form-group"><textarea id="gbMsg" placeholder=""></textarea></div>
+                <button class="btn-submit" onclick="sendWish()" id="btnGbSubmit">Send wishes ↗</button>
+                <div class="success-msg" id="gbSuccess"></div>
+            </div>
+            <div class="guestbook-entries" id="guestbookEntries"></div>
+        </section>
+
+        <div class="footer">
+            <div class="footer-title" id="footerTitle"></div>
+            <div class="footer-text" id="footerText"></div>
+            <div id="footerContacts"></div>
+            <div class="socials">
+                <a href="#" class="social-icon">♪</a>
+                <a href="#" class="social-icon">📷</a>
+                <a href="#" class="social-icon">f</a>
+            </div>
+            <div class="credits" id="footerCredits"></div>
+        </div>
+    </div>
+
+    <button class="audio-control" id="audioBtn" onclick="toggleAudio()">🔊</button>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyCspT5gZMn91nIWhLEHWEDEtnzk1dCEgtk",
+            authDomain: "wedding-invitation-a8ce6.firebaseapp.com",
+            databaseURL: "https://wedding-invitation-a8ce6-default-rtdb.firebaseio.com",
+            projectId: "wedding-invitation-a8ce6",
+            storageBucket: "wedding-invitation-a8ce6.firebasestorage.app",
+            messagingSenderId: "665835132004",
+            appId: "1:665835132004:web:05440f0358929d6905fb71",
+            measurementId: "G-B3GVXLBSW9"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+        const settingsRef = db.ref('settings');
+        const rsvpsRef = db.ref('rsvps');
+        const gbRef = db.ref('guestbook');
+
+        let weddingAudio = null;
+        let audioPlaying = false;
+        let appData = {};
+
+        // Demo data - fallback if Firebase is empty
+        const demoData = {
+            cover: {
+                pageTitle: { ar: "دعوة زفاف | أحمد & فاطمة", en: "Wedding Invitation | Ahmed & Fatima" },
+                label: { ar: "دعوة إلكترونية", en: "A Digital Invitation" },
+                title: { ar: "دعوة زفاف", en: "Wedding Invitation" },
+                names: "Ahmed & Fatima",
+                date: "15 أكتوبر 2026 | October 15, 2026",
+                subtitle: { ar: "نتشرف بدعوتكم للاحتفال ببداية سعادتنا في يوم زفافنا", en: "We cordially invite you to celebrate\nthe beginning of our forever together" },
+                buttonText: { ar: "افتح الدعوة", en: "Open Invitation" }
+            },
+            weddingDay: {
+                label: { ar: "مع أسرنا", en: "Together with our families" },
+                title: { ar: "يوم زفافنا", en: "Our Wedding Day" },
+                description: { ar: "ندعوكم لمشاركتنا الفرح والضحك والحب ونبدأ معاً رحلة الأبد. يوم لا ينسى مليء بالذكريات الجميلة.", en: "We invite you to share in the joy, laughter, and love as we begin our forever." },
+                coupleNamesAr: "أحمد عبدالله & فاطمة محمود",
+                coupleNamesEn: "Ahmed Abdullah & Fatima Mahmoud",
+                photoGroom: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=300&h=300&fit=crop&crop=face",
+                photoBride: "https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=300&h=300&fit=crop&crop=face",
+                initials: "A & F"
+            },
+            countdown: {
+                label: { ar: "احفظ التاريخ", en: "Save the Date" },
+                title: { ar: "احتفالنا", en: "Our Celebration" },
+                targetDate: "2026-10-15T19:00:00",
+                calendarHeader: "Thursday    October 2026",
+                dateText: "15   October   2026",
+                highlightDay: "15",
+                countLabels: {
+                    days: { ar: "أيام", en: "Days" },
+                    hours: { ar: "ساعات", en: "Hours" },
+                    minutes: { ar: "دقائق", en: "Minutes" },
+                    seconds: { ar: "ثواني", en: "Seconds" }
+                },
+                btnAddCal: { ar: "أضف للتقويم ↗", en: "Add to Calendar ↗" }
+            },
+            events: [
+                { 
+                    sub: "Bride's Henna Night", 
+                    title: { ar: "حنة العروسة", en: "Bride's Henna Night" }, 
+                    location: "قاعة الأندلس - شارع النيل، القاهرة", 
+                    time: "2026-10-13 · 07:00 PM", 
+                    description: "A magical night of henna, music, and celebration" 
+                },
+                { 
+                    sub: "Groom's Henna Night", 
+                    title: { ar: "حنة العريس", en: "Groom's Henna Night" }, 
+                    location: "نادي الجزيرة - الزمالك، القاهرة", 
+                    time: "2026-10-14 · 08:00 PM", 
+                    description: "An evening of joy and tradition" 
+                }
+            ],
+            venue: {
+                label: { ar: "انضم إلينا في", en: "Join Us At" },
+                title: { ar: "مكان الاستقبال", en: "Reception Venue" },
+                name: "فندق الفورسيزون - القاهرة",
+                mapEmbed: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3456.789!2d31.2357!3d30.0444!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMzDCsDAyJzQwLjAiTiAzMcKwMTQnMDguNSJF!5e0!3m2!1sen!2seg!4v1700000000000",
+                time: "Thursday · 07:00 PM - 12:00 AM",
+                note: "حفل استقبال يتبعه عشاء فاخر وموسيقى حية",
+                locationLink: "https://maps.google.com/?q=Four+Seasons+Cairo",
+                btnOpen: { ar: "افتح الموقع ↗", en: "Open Location ↗" }
+            },
+            rsvp: {
+                label: { ar: "كن ضيفنا", en: "Be Our Guest" },
+                title: { ar: "تأكيد الحضور", en: "RSVP" },
+                nameLabel: { ar: "الاسم الكامل *", en: "Full Name *" },
+                statusLabel: { ar: "الحضور *", en: "Attendance *" },
+                countLabel: { ar: "عدد الضيوف", en: "Number of Guests" },
+                namePlaceholder: { ar: "أدخل اسمك الكامل", en: "Enter your full name" },
+                btnSubmit: { ar: "تأكيد الحضور ↗", en: "Confirm Attendance ↗" },
+                successMsg: { ar: "شكراً لك! تم تسجيل ردك بنجاح.", en: "Thank you! Your response has been recorded." },
+                options: [
+                    { ar: "بكل سرور أحضر", en: "Joyfully Accepts" },
+                    { ar: "مع الأسف لا أستطيع الحضور", en: "Regretfully Declines" }
+                ]
+            },
+            guestbook: {
+                label: { ar: "اترك لنا حباً", en: "Leave a Little Love" },
+                title: { ar: "سجل التوقيعات", en: "Guestbook" },
+                namePlaceholder: { ar: "أدخل اسمك", en: "Enter your name" },
+                msgPlaceholder: { ar: "اكتب تمنياتك للعروسين", en: "Write your wishes" },
+                btnSubmit: { ar: "إرسال التمنيات ↗", en: "Send Wishes ↗" },
+                successMsg: { ar: "تم الإرسال! شكراً لك على رسالتك الجميلة.", en: "Message sent! Thank you." }
+            },
+            footer: {
+                title: { ar: "✨ هل أعجبتك هذه الدعوة؟", en: "" },
+                text: { ar: "احصل على دعوة زفاف إلكترونية تفاعلية خاصة بك!\nتواصل مع فريق التصميم لمعرفة باقات الأسعار.", en: "" },
+                contacts: [
+                    { label: "📞 0100 123 4567", link: "https://wa.me/201001234567" },
+                    { label: "📞 0100 987 6543", link: "https://wa.me/201009876543" }
+                ],
+                credits: [
+                    { name: "خالد سامي", role: "مصمم دعوات رقمية" },
+                    { name: "نورا أحمد", role: "مطورة ويب" }
+                ]
+            },
+            audio: { url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" }
+        };
+
+        function bi(elId, obj) {
+            const el = document.getElementById(elId);
+            if(!el || !obj) return;
+            if(obj.ar && obj.en) {
+                if(el.classList.contains('bilingual')) {
+                    el.innerHTML = `<span class="ar">${obj.ar}</span><span class="en">${obj.en}</span>`;
+                } else {
+                    el.innerHTML = `${obj.ar} <span style="color:var(--gold);font-size:0.85em;">| ${obj.en}</span>`;
+                }
+            } else if(obj.ar) {
+                el.textContent = obj.ar;
+            } else if(obj.en) {
+                el.textContent = obj.en;
+            } else if(typeof obj === 'string') {
+                el.textContent = obj;
+            }
+        }
+        function setText(id, val) { if(val!==undefined && val!==null) document.getElementById(id).textContent = val; }
+        function setHtml(id, val) { if(val!==undefined && val!==null) document.getElementById(id).innerHTML = val; }
+        function setAttr(id, attr, val) { if(val!==undefined && val!==null) document.getElementById(id).setAttribute(attr, val); }
+        function setPlaceholder(id, val) { if(val!==undefined && val!==null) document.getElementById(id).placeholder = val; }
+
+        window.addEventListener('load', () => {
+            settingsRef.once('value').then(snap => {
+                appData = snap.val() || demoData;
+                applySettings(appData);
+                setTimeout(() => document.getElementById('loader').classList.add('hidden'), 800);
+            });
+            gbRef.on('value', snap => {
+                renderGuestbook(snap.val() || {});
+            });
+        });
+
+        function applySettings(s) {
+            if(!s) return;
+            // Cover
+            if(s.cover) {
+                bi('coverLabel', s.cover.label);
+                bi('coverTitle', s.cover.title);
+                setText('coverNames', s.cover.names);
+                setText('coverDate', s.cover.date);
+                bi('coverSub', s.cover.subtitle);
+                bi('coverBtnText', s.cover.buttonText);
+                document.title = (s.cover.pageTitle && s.cover.pageTitle.ar) || 'دعوة زفاف';
+            }
+            // Wedding Day
+            if(s.weddingDay) {
+                bi('wdLabel', s.weddingDay.label);
+                bi('wdTitle', s.weddingDay.title);
+                bi('wdDesc', s.weddingDay.description);
+                setText('wdCoupleAr', s.weddingDay.coupleNamesAr);
+                setText('wdCoupleEn', s.weddingDay.coupleNamesEn);
+                setAttr('wdPhotoGroom', 'src', s.weddingDay.photoGroom);
+                setAttr('wdPhotoBride', 'src', s.weddingDay.photoBride);
+                setText('coupleInitials', s.weddingDay.initials || 'M & S');
+            }
+            // Countdown
+            if(s.countdown) {
+                bi('cdLabel', s.countdown.label);
+                bi('cdTitle', s.countdown.title);
+                setText('cdCalendarHeader', s.countdown.calendarHeader);
+                setText('cdDateText', s.countdown.dateText);
+                if(s.countdown.highlightDay) {
+                    const el = document.getElementById('cdCalHighlight');
+                    if(el) el.textContent = s.countdown.highlightDay;
+                }
+                if(s.countdown.countLabels) {
+                    bi('lblDays', s.countdown.countLabels.days);
+                    bi('lblHrs', s.countdown.countLabels.hours);
+                    bi('lblMin', s.countdown.countLabels.minutes);
+                    bi('lblSec', s.countdown.countLabels.seconds);
+                }
+                if(s.countdown.btnAddCal) bi('btnAddCal', s.countdown.btnAddCal);
+            }
+            // Events
+            if(s.events && Array.isArray(s.events)) {
+                const container = document.getElementById('eventsSection');
+                container.innerHTML = '';
+                s.events.forEach((ev, idx) => {
+                    const card = document.createElement('div');
+                    card.className = 'event-card';
+                    card.innerHTML = `
+                        <div class="event-sub">${ev.sub && ev.sub.en ? ev.sub.en : (ev.sub || '')}</div>
+                        <div class="event-title bilingual">
+                            <span class="ar">${ev.title && ev.title.ar ? ev.title.ar : (ev.title || '')}</span>
+                            <span class="en">${ev.title && ev.title.en ? ev.title.en : ''}</span>
+                        </div>
+                        <div class="divider"></div>
+                        <div class="event-detail">${ev.location || ''}</div>
+                        <div class="event-time">${ev.time || ''}</div>
+                        <div class="event-detail">${ev.description && ev.description.en ? ev.description.en : (ev.description || '')}</div>
+                    `;
+                    container.appendChild(card);
+                });
+            }
+            // Venue
+            if(s.venue) {
+                bi('venueLabel', s.venue.label);
+                bi('venueTitle', s.venue.title);
+                setText('venueName', s.venue.name);
+                setAttr('venueMap', 'src', s.venue.mapEmbed);
+                setText('venueTime', s.venue.time);
+                setText('venueNote', s.venue.note);
+                setAttr('venueLink', 'href', s.venue.locationLink);
+                if(s.venue.btnOpen) bi('btnVenueLoc', s.venue.btnOpen);
+            }
+            // RSVP
+            if(s.rsvp) {
+                bi('rsvpLabel', s.rsvp.label);
+                bi('rsvpTitle', s.rsvp.title);
+                setText('rsvpNameLabel', s.rsvp.nameLabel && s.rsvp.nameLabel.ar ? s.rsvp.nameLabel.ar : (s.rsvp.nameLabel || ''));
+                setText('rsvpStatusLabel', s.rsvp.statusLabel && s.rsvp.statusLabel.ar ? s.rsvp.statusLabel.ar : (s.rsvp.statusLabel || ''));
+                setText('rsvpCountLabel', s.rsvp.countLabel && s.rsvp.countLabel.ar ? s.rsvp.countLabel.ar : (s.rsvp.countLabel || ''));
+                const sel = document.getElementById('rsvpStatus');
+                sel.innerHTML = '';
+                if(s.rsvp.options && Array.isArray(s.rsvp.options)) {
+                    s.rsvp.options.forEach(opt => {
+                        const o = document.createElement('option');
+                        o.value = opt.en || opt;
+                        o.textContent = (opt.ar ? opt.ar + ' | ' : '') + (opt.en || opt);
+                        sel.appendChild(o);
+                    });
+                } else {
+                    sel.innerHTML = '<option>Joyfully Accepts</option><option>Regretfully Declines</option>';
+                }
+                setPlaceholder('rsvpName', s.rsvp.namePlaceholder && s.rsvp.namePlaceholder.ar ? s.rsvp.namePlaceholder.ar : '');
+                if(s.rsvp.btnSubmit) bi('btnRsvpSubmit', s.rsvp.btnSubmit);
+                if(s.rsvp.successMsg) bi('rsvpSuccess', s.rsvp.successMsg);
+            }
+            // Guestbook
+            if(s.guestbook) {
+                bi('gbLabel', s.guestbook.label);
+                bi('gbTitle', s.guestbook.title);
+                setPlaceholder('gbName', s.guestbook.namePlaceholder && s.guestbook.namePlaceholder.ar ? s.guestbook.namePlaceholder.ar : '');
+                setPlaceholder('gbMsg', s.guestbook.msgPlaceholder && s.guestbook.msgPlaceholder.ar ? s.guestbook.msgPlaceholder.ar : '');
+                if(s.guestbook.btnSubmit) bi('btnGbSubmit', s.guestbook.btnSubmit);
+                if(s.guestbook.successMsg) bi('gbSuccess', s.guestbook.successMsg);
+            }
+            // Footer
+            if(s.footer) {
+                setText('footerTitle', s.footer.title && s.footer.title.ar ? s.footer.title.ar : (s.footer.title || ''));
+                setHtml('footerText', s.footer.text && s.footer.text.ar ? s.footer.text.ar : (s.footer.text || ''));
+                const fc = document.getElementById('footerContacts');
+                if(fc && s.footer.contacts) {
+                    fc.innerHTML = s.footer.contacts.map(c =>
+                        `<a href="${c.link}" class="contact-btn">${c.label}</a>`
+                    ).join('');
+                }
+                const fcr = document.getElementById('footerCredits');
+                if(fcr && s.footer.credits) {
+                    fcr.innerHTML = s.footer.credits.map(c =>
+                        `<div style="margin-top:15px;"><div class="credit-name">${c.name}</div><div class="credit-role">${c.role}</div></div>`
+                    ).join('');
+                }
+            }
+            // Audio
+            if(s.audio && s.audio.url) {
+                weddingAudio = new Audio(s.audio.url);
+                weddingAudio.loop = true;
+            }
+        }
+
+        function openInvitation() {
+            document.getElementById('cover').style.display = 'none';
+            document.getElementById('mainContent').classList.add('active');
+            document.body.style.background = '#faf8f5';
+            observeElements();
+            startCountdown();
+            if(weddingAudio) { weddingAudio.play().catch(()=>{}); audioPlaying=true; }
+        }
+
+        function startCountdown() {
+            const target = (appData.countdown && appData.countdown.targetDate) ? appData.countdown.targetDate : '2026-09-02T21:00:00';
+            const weddingDate = new Date(target).getTime();
+            function update() {
+                const diff = weddingDate - Date.now();
+                if(diff > 0) {
+                    document.getElementById('days').textContent = String(Math.floor(diff/(1000*60*60*24))).padStart(2,'0');
+                    document.getElementById('hours').textContent = String(Math.floor((diff%(1000*60*60*24))/(1000*60*60))).padStart(2,'0');
+                    document.getElementById('minutes').textContent = String(Math.floor((diff%(1000*60*60))/(1000*60))).padStart(2,'0');
+                    document.getElementById('seconds').textContent = String(Math.floor((diff%(1000*60))/1000)).padStart(2,'0');
+                }
+            }
+            update(); setInterval(update, 1000);
+        }
+
+        function observeElements() {
+            const observer = new IntersectionObserver(entries => {
+                entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+            }, { threshold: 0.1 });
+            document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+        }
+
+        function addToCalendar() {
+            const title = (appData.countdown && appData.countdown.eventTitle) || 'Mohamed & Sara Wedding';
+            const date = (appData.countdown && appData.countdown.calendarStart) || '20260902T210000';
+            const end = (appData.countdown && appData.countdown.calendarEnd) || '20260903T020000';
+            const loc = (appData.venue && appData.venue.name) || 'Palmera hall';
+            const url = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${date}/${end}&location=${encodeURIComponent(loc)}`;
+            window.open(url, '_blank');
+        }
+
+        function submitRSVP() {
+            const name = document.getElementById('rsvpName').value.trim();
+            if(!name) { alert('يرجى إدخال الاسم | Please enter your name'); return; }
+            const data = {
+                name: name,
+                status: document.getElementById('rsvpStatus').value,
+                guests: parseInt(document.getElementById('rsvpCount').value) || 1,
+                timestamp: Date.now()
+            };
+            rsvpsRef.push(data).then(() => {
+                document.getElementById('rsvpSuccess').style.display = 'block';
+                setTimeout(() => {
+                    document.getElementById('rsvpSuccess').style.display = 'none';
+                    document.getElementById('rsvpName').value = '';
+                }, 3000);
+            });
+        }
+
+        function sendWish() {
+            const name = document.getElementById('gbName').value.trim();
+            const msg = document.getElementById('gbMsg').value.trim();
+            if(!name || !msg) { alert('يرجى ملء جميع الحقول | Please fill in all fields'); return; }
+            gbRef.push({ name, message: msg, timestamp: Date.now() }).then(() => {
+                document.getElementById('gbSuccess').style.display = 'block';
+                document.getElementById('gbName').value = '';
+                document.getElementById('gbMsg').value = '';
+                setTimeout(() => document.getElementById('gbSuccess').style.display = 'none', 3000);
+            });
+        }
+
+        function renderGuestbook(entries) {
+            const container = document.getElementById('guestbookEntries');
+            container.innerHTML = '';
+            const list = Object.values(entries || {}).sort((a,b) => (b.timestamp||0) - (a.timestamp||0));
+            list.forEach(e => {
+                const d = e.timestamp ? new Date(e.timestamp) : new Date();
+                const ds = `${String(d.getDate()).padStart(2,'0')} - ${d.toLocaleString('en',{month:'short'})} - ${d.getFullYear()}`;
+                const div = document.createElement('div'); div.className = 'entry';
+                div.innerHTML = `<div><div class="entry-name">${e.name}</div><div class="entry-msg">${e.message}</div></div><div class="entry-date">${ds}</div>`;
+                container.appendChild(div);
+            });
+        }
+
+        function toggleAudio() {
+            if(!weddingAudio) return;
+            audioPlaying = !audioPlaying;
+            document.getElementById('audioBtn').textContent = audioPlaying ? '🔊' : '🔇';
+            audioPlaying ? weddingAudio.play().catch(()=>{}) : weddingAudio.pause();
+        }
+    </script>
+</body>
+</html>
